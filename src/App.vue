@@ -1,42 +1,43 @@
 <template>
-  <div class="homepage" @click="playColor">
+  <div ref="homepageRef" class="homepage" @click="playColor">
     <header class="header">
-        <img class="logo" src="./assets/icons/logo.png" @mouseenter="playSounds('./sounds/bubble.wav')" alt="">
+        <img class="logo" src="./assets/icons/logo.webp" @mouseenter="playSounds('./sounds/bubble.wav')" alt="">
         <div class="menu">
-          <button class="mybutton link" @click="scrollToSection('about')">{{ text.about }}</button>
-          <button class="mybutton link" @click="scrollToSection('educations')">{{ text.education }}</button>
-          <button class="mybutton link" @click="scrollToSection('publications')">{{ text.publication }}</button>
-          <button class="mybutton link" @click="scrollToSection('honors')">{{ text.honor }}</button>
+          <button
+            v-for="(label, sectionId) in text.navigation"
+            :key="sectionId"
+            class="mybutton link"
+            @click="scrollToSection(sectionId)"
+          >{{ label }}</button>
         </div>
-        <box-icon class="menu-icon" name='menu' size="40px"
-                  @click="changeMenuState"
-                  v-if="menuActive === false"
-                  :color="themeClass === 'themeLight' ? 'black' : 'white'"></box-icon>
-        <box-icon class="menu-icon" name='x' size="40px"
-                  @click="changeMenuState"
-                  v-if="menuActive === true"
-                  :color="themeClass === 'themeLight' ? 'black' : 'white'"></box-icon>
+        <box-icon
+          class="menu-icon"
+          :name="menuActive ? 'x' : 'menu'"
+          size="40px"
+          :color="themeClass === 'themeLight' ? 'black' : 'white'"
+          @click="changeMenuState"
+        ></box-icon>
     </header>
 
     <AboutPage id="about" :themeClass="themeClass"></AboutPage>
-    <EducationPage id="educations"></EducationPage>
-    <PublicationPage id="publications"></PublicationPage>
-    <HonorPage id="honors"></HonorPage>
+    <EducationPage id="education"></EducationPage>
+    <PublicationPage id="publication"></PublicationPage>
+    <HonorPage id="honor"></HonorPage>
 
     <!-- 主题切换button -->
-    <div class="theme-button" @click="changeTheme()">
+    <div class="theme-button" @click="changeTheme">
       <box-icon :name="themeClass === 'themeLight' ? 'sun' : 'moon'"
                 size="35px"
                 :color="themeClass === 'themeLight' ? 'black' : 'white'"></box-icon>
     </div>
 
     <!-- 语言切换button -->
-    <div class="language-button" @click="changeLanguage()">
-      {{ languageStore.languageClass === 'CN' ? '中' : 'EN' }}
+    <div class="language-button" @click="changeLanguage">
+      {{ locale === 'CN' ? '中' : 'EN' }}
     </div>
 
     <!-- 移动端menu -->
-    <div class="drawer" v-if="menuActive === true">
+    <div v-if="menuActive" class="drawer">
       <div class="profile">
         <svg class="blob" viewBox="0 0 479 467" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
           <mask id="mask-mobile" mask-type="alpha">
@@ -57,19 +58,21 @@
         </svg>
       </div>
       <div class="menu-mobile">
-        <button class="mybutton link" @click="scrollToSection('about')">About</button>
-        <button class="mybutton link" @click="scrollToSection('educations')">Educations</button>
-        <button class="mybutton link" @click="scrollToSection('publications')">Publications</button>
-        <button class="mybutton link" @click="scrollToSection('honors')">Honors</button>
+        <button
+          v-for="(label, sectionId) in text.navigation"
+          :key="sectionId"
+          class="mybutton link"
+          @click="scrollToSection(sectionId)"
+        >{{ label }}</button>
       </div>
       <div class="menu-controls">
-        <button class="mybutton control-btn" @click="changeTheme()">
+        <button class="mybutton control-btn" @click="changeTheme">
           <box-icon :name="themeClass === 'themeLight' ? 'sun' : 'moon'"
                     size="20px"
                     :color="themeClass === 'themeLight' ? 'black' : 'white'"></box-icon>
         </button>
-        <button class="mybutton control-btn" @click="changeLanguage()">
-          <span class="control-badge">{{ languageStore.languageClass === 'CN' ? '中' : 'EN' }}</span>
+        <button class="mybutton control-btn" @click="changeLanguage">
+          <span class="control-badge">{{ locale === 'CN' ? '中' : 'EN' }}</span>
         </button>
       </div>
     </div>
@@ -78,30 +81,31 @@
 </template>
 
 <script setup>
-  import { onMounted, ref, nextTick, computed} from 'vue';
-  import ScrollReveal from 'scrollreveal';
+  import { computed, nextTick, onMounted, ref } from 'vue';
+  import { storeToRefs } from 'pinia';
   import AboutPage from './components/AboutPage.vue';
   import EducationPage from './components/EducationPage.vue';
   import PublicationPage from './components/PublicationPage.vue';
   import HonorPage from './components/HonorPage.vue';
-  import { revealConfig } from './utils/config';
   import { playSounds } from './utils/utils';
   import { useLanguageStore } from './stores/language'
+  import { useRevealLayoutRefresh, useScrollReveal } from '@/composables/useScrollReveal';
   import './utils/click-colorful.js';
-  import lightPhoto from '@/assets/images/light-photo.jpeg';
-  import darkPhoto from '@/assets/images/dark-photo.jpeg';
+  import lightPhoto from '@/assets/images/light-photo.webp';
+  import darkPhoto from '@/assets/images/dark-photo.webp';
 
-  onMounted(()=>{
-    document.documentElement.classList.add('hide-scrollbar');
-
-    ScrollReveal().reveal('.menu .link', {
-      ...revealConfig,
-      origin: 'top',
-      interval: 200,
-      reset: false,
-    });
-
-  })
+  const homepageRef = ref(null);
+  const { reveal: revealHomepage } = useScrollReveal(homepageRef, [
+    {
+      selector: '.menu .link',
+      options: {
+        origin: 'top',
+        interval: 200,
+        reset: false,
+      },
+    },
+  ]);
+  useRevealLayoutRefresh(homepageRef);
 
   // 点击跳转到对应组件位置
   const scrollToSection = (sectionId) => {
@@ -126,31 +130,32 @@
   }
 
   // 移动端折叠menu
-  let menuActive = ref(false);
+  const menuActive = ref(false);
   const changeMenuState = ()=>{
     menuActive.value = !menuActive.value;
-
-    if (menuActive.value) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    document.body.style.overflow = menuActive.value ? 'hidden' : '';
 
     nextTick(() => {
-      ScrollReveal().reveal('.profile', {
-        ...revealConfig,
-        origin: 'top',
-        interval: 200,
-        delay: 200,
-        reset: false,
-      });
-      ScrollReveal().reveal('.menu-mobile .link', {
-        ...revealConfig,
-        origin: 'top',
-        interval: 200,
-        delay: 400,
-        reset: false,
-      });
+      revealHomepage([
+        {
+          selector: '.drawer .profile',
+          options: {
+            origin: 'top',
+            interval: 200,
+            delay: 200,
+            reset: false,
+          },
+        },
+        {
+          selector: '.drawer .menu-mobile .link',
+          options: {
+            origin: 'top',
+            interval: 200,
+            delay: 400,
+            reset: false,
+          },
+        },
+      ]);
 
       //调整menu位置
       const scrollTop = window.scrollY;
@@ -162,43 +167,31 @@
   }
 
   // 主题切换模块
-  let themeClass = ref(null);
-  onMounted(()=>{
-    themeClass.value = localStorage.themeClass || 'themeLight';
-    document.querySelector('html').classList.add(themeClass.value);
-  })
+  const themeClass = ref(localStorage.getItem('themeClass') || 'themeLight');
+  onMounted(() => {
+    document.documentElement.classList.add('hide-scrollbar', themeClass.value);
+  });
   const mobilePhotoUrl = computed(() =>
     themeClass.value === 'themeDark' ? darkPhoto : lightPhoto
   );
-  const changeTheme = ()=>{
-    const type = (themeClass.value === 'themeLight') ? 'themeDark': 'themeLight';
-    themeClass.value = type;
-    localStorage.themeClass = type;
-    if(type === 'themeLight') playSounds("./sounds/light-on.mp3");
-    if(type === 'themeDark') playSounds("./sounds/light-off.mp3");
-    window.sessionStorage.setItem('themeClass', type);
-    const themeArr = ['themeDark', 'themeLight'];
-    let tempArr = document.querySelector('html').classList;
-    tempArr.forEach((item) => {
-        if (themeArr.includes(item)) {
-            document.querySelector('html').classList.remove(item);
-        }
-    });
-    document.querySelector('html').classList.add(type);
+  const changeTheme = () => {
+    const previousTheme = themeClass.value;
+    const nextTheme = previousTheme === 'themeLight' ? 'themeDark' : 'themeLight';
+
+    themeClass.value = nextTheme;
+    localStorage.setItem('themeClass', nextTheme);
+    document.documentElement.classList.replace(previousTheme, nextTheme);
+    playSounds(nextTheme === 'themeLight' ? './sounds/light-on.mp3' : './sounds/light-off.mp3');
   }
 
   // 文字内容获取
   const languageStore = useLanguageStore();
-  const text = computed(() => languageStore.text[languageStore.languageClass])
+  const { locale, text } = storeToRefs(languageStore);
 
 
   // 语言切换模块
   const changeLanguage = ()=>{
-    const type = (languageStore.languageClass === 'EN') ? 'CN': 'EN';
-    localStorage.languageClass = type;
-    languageStore.languageClass = type;
-    console.log(languageStore.languageClass)
-    console.log(languageStore.text)
+    languageStore.toggleLocale();
     playSounds("./sounds/bass.mp3");
   }
 

@@ -1,11 +1,11 @@
 <template>
-  <div class="about">
+  <div ref="aboutRef" class="about">
 
     <div class="left">
       <div class="prologue">
-        <h1>{{ text.hi }}<br>{{ text.im }} <span class="name">{{ text.name }}</span></h1>
-        <div class="about-text" v-html="text.intro"></div>
-        <div class="slogan">{{ text.slogan }}</div>
+        <h1>{{ text.about.greeting }}<br>{{ text.about.introduction }} <span class="name">{{ text.about.name }}</span></h1>
+        <div class="about-text">{{ text.about.intro.prefix }}<a href="https://www.shanghaitech.edu.cn/" class="name link" target="_blank" rel="noopener noreferrer">{{ text.about.intro.university }}</a>{{ text.about.intro.universitySuffix }}<a href="https://viseerlab.cn/" class="name link" target="_blank" rel="noopener noreferrer">{{ text.about.intro.lab }}</a>{{ text.about.intro.labSuffix }}<a href="https://faculty.sist.shanghaitech.edu.cn/liquan/" class="name link" target="_blank" rel="noopener noreferrer">{{ text.about.intro.advisor }}</a>{{ text.about.intro.suffix }}</div>
+        <div class="slogan">{{ text.about.slogan }}</div>
       </div>
 
       <div class="social">
@@ -34,45 +34,52 @@
 </template>
 
 <script setup>
-  import { onMounted, computed } from 'vue';
-  import ScrollReveal from 'scrollreveal';
-  import { revealConfig } from '../utils/config';
+  import { computed, ref } from 'vue';
+  import { storeToRefs } from 'pinia';
+  import { useScrollReveal } from '@/composables/useScrollReveal';
   import { useLanguageStore } from '@/stores/language';
 
-  import lightPhoto from '@/assets/images/light-photo.jpeg';
-  import darkPhoto from '@/assets/images/dark-photo.jpeg';
+  import lightPhoto from '@/assets/images/light-photo.webp';
+  import darkPhoto from '@/assets/images/dark-photo.webp';
 
   const props = defineProps(['themeClass']);
+  const aboutRef = ref(null);
 
   const photo_url = computed(() => {
     return props.themeClass === 'themeLight' ? lightPhoto : darkPhoto;
   });
 
-  onMounted(() => {
-    ScrollReveal().reveal('.prologue', {
-      ...revealConfig,
-      delay: 1000,
-      origin: 'left',
-      reset: false,
-    });
-    ScrollReveal().reveal('.social .social-icon', {
-      ...revealConfig,
-      delay: 1200,
-      interval: 200,
-      origin: 'top',
-      reset: false,
-    });
-    ScrollReveal().reveal('.profile', {
-      ...revealConfig,
-      delay: 1200,
-      origin: 'right',
-      reset: false,
-    });
-  })
+  useScrollReveal(aboutRef, [
+    {
+      selector: '.prologue',
+      options: {
+        delay: 1000,
+        origin: 'left',
+        reset: false,
+      },
+    },
+    {
+      selector: '.social .social-icon',
+      options: {
+        delay: 1200,
+        interval: 200,
+        origin: 'top',
+        reset: false,
+      },
+    },
+    {
+      selector: '.profile',
+      options: {
+        delay: 1200,
+        origin: 'right',
+        reset: false,
+      },
+    },
+  ])
 
   // 文字内容获取
   const languageStore = useLanguageStore();
-  const text = computed(() => languageStore.text[languageStore.languageClass])
+  const { text } = storeToRefs(languageStore);
 </script>
 
 <style lang="less" scoped>

@@ -1,31 +1,35 @@
 <template>
-  <div class="education">
+  <div ref="educationRef" class="education">
     <div class="title-wrapper">
-      <h1 class="title">{{ text.education }}</h1>
+      <h1 class="title">{{ text.education.title }}</h1>
       <span class="title-bg">EDUCATION</span>
     </div>
 
     <div class="content">
       <a 
-        v-for="(item, index) in educationData" 
-        :key="index"
+        v-for="item in educationItems"
+        :key="item.translationKey"
         :href="item.link" 
         target="_blank" 
         class="school-box"
       >
         <div class="card-header">
-          <span class="stage-tag">{{ item.stage }}</span>
-          <span class="time-tag">{{ item.time }}</span>
+          <span class="stage-tag">{{ text.education.items[item.translationKey].stage }}</span>
+          <span class="time-tag">{{ text.education.items[item.translationKey].time }}</span>
         </div>
         
         <div class="img-wrapper">
-          <img class="image" :src="item.logo" alt="school logo">
+          <img class="image" :src="getImageUrl(item.logo)" alt="school logo">
         </div>
 
         <div class="info">
-          <h3 class="name">{{ item.name }}</h3>
-          <p v-if="item.major" class="major">{{ item.major }}</p>
-          <p v-if="item.subMajor" class="major sub">{{ item.subMajor }}</p>
+          <h3 class="name">{{ text.education.items[item.translationKey].name }}</h3>
+          <p v-if="text.education.items[item.translationKey].major" class="major">
+            {{ text.education.items[item.translationKey].major }}
+          </p>
+          <p v-if="text.education.items[item.translationKey].subMajor" class="major sub">
+            {{ text.education.items[item.translationKey].subMajor }}
+          </p>
         </div>
         
         <div class="bottom-bar"></div>
@@ -35,55 +39,31 @@
 </template>
 
 <script setup>
-import { onMounted, computed } from 'vue';
-import ScrollReveal from 'scrollreveal';
-import { revealConfig } from '../utils/config';
+import { ref } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useScrollReveal } from '@/composables/useScrollReveal';
+import { educationItems } from '@/data/education';
 import { useLanguageStore } from '@/stores/language';
+import { getImageUrl } from '@/utils/imageAssets';
 
+const educationRef = ref(null);
 const languageStore = useLanguageStore();
-const text = computed(() => languageStore.text[languageStore.languageClass]);
+const { text } = storeToRefs(languageStore);
 
-// 建议将数据结构化，方便维护和循环
-const educationData = computed(() => [
+useScrollReveal(educationRef, [
   {
-    stage: text.value.highSchool[0],
-    name: text.value.highSchool[1],
-    time: text.value.highSchool[2],
-    logo: new URL('../assets/images/cqyz.png', import.meta.url).href,
-    link: 'https://cqyz.cn/',
-    major: null
+    selector: '.title-wrapper',
+    options: { origin: 'bottom' },
   },
   {
-    stage: text.value.bachelor[0],
-    name: text.value.bachelor[1],
-    major: text.value.bachelor[2],
-    subMajor: text.value.bachelor[3],
-    time: text.value.bachelor[4],
-    logo: new URL('../assets/images/shanghaitech.png', import.meta.url).href,
-    link: 'https://www.shanghaitech.edu.cn/'
+    selector: '.school-box',
+    options: {
+      interval: 150,
+      origin: 'bottom',
+      distance: '30px',
+    },
   },
-  {
-    stage: text.value.master[0],
-    name: text.value.master[1],
-    major: text.value.master[2],
-    time: text.value.master[3],
-    logo: new URL('../assets/images/shanghaitech.png', import.meta.url).href,
-    link: 'https://www.shanghaitech.edu.cn/'
-  }
 ]);
-
-onMounted(() => {
-  ScrollReveal().reveal('.title-wrapper', {
-    ...revealConfig,
-    origin: 'bottom',
-  });
-  ScrollReveal().reveal('.school-box', {
-    ...revealConfig,
-    interval: 150,
-    origin: 'bottom',
-    distance: '30px'
-  });
-});
 </script>
 
 <style lang="less" scoped>

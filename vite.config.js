@@ -26,7 +26,7 @@ export default defineConfig({
     preprocessorOptions: {
         less: {
             charset: false,
-            additionalData: '@import "@/assets/styles/theme.less"; @import "@/assets/styles/base.less";',
+            additionalData: '@import "@/assets/styles/variables.less";',
         },
     },
   },

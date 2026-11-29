@@ -1,15 +1,15 @@
 <template>
-  <div class="honor">
+  <div ref="honorRef" class="honor">
     <div class="title-wrapper">
-      <h1 class="title">{{ text.honor }}</h1>
+      <h1 class="title">{{ text.honor.title }}</h1>
       <span class="title-bg">HONOR</span>
     </div>
     <div class="content">
-      <div v-for="(item, index) in honorItems" :key="index" class="bubble">
+      <div v-for="item in honors" :key="item.title.EN" class="bubble">
         <div class="bubble-inner">
           <div class="year">{{ item.year }}</div>
-          <div class="level">{{ item.level }}</div>
-          {{ item.title }}
+          <div class="level">{{ item.institution[locale] }}</div>
+          {{ item.title[locale] }}
         </div>
       </div>
     </div>
@@ -19,50 +19,32 @@
 
 <script setup>
 
-  import { onMounted, computed } from 'vue';
-  import ScrollReveal from 'scrollreveal';
-  import { revealConfig } from '../utils/config';
+  import { ref } from 'vue';
+  import { storeToRefs } from 'pinia';
+  import { useScrollReveal } from '@/composables/useScrollReveal';
+  import { honors } from '@/data/honors';
   import { useLanguageStore } from '@/stores/language';
+
+  const honorRef = ref(null);
 
   // 文字内容获取
   const languageStore = useLanguageStore();
-  const text = computed(() => languageStore.text[languageStore.languageClass]);
+  const { locale, text } = storeToRefs(languageStore);
 
-  const honorItems = computed(() => [
+  useScrollReveal(honorRef, [
     {
-      year: '2026',
-      level: text.value.shanghaitech,
-      title: text.value.honorList[0],
+      selector: '.title',
+      options: { origin: 'bottom' },
     },
     {
-      year: '2026',
-      level: text.value.shanghaitech,
-      title: text.value.honorList[1],
-    },
-    {
-      year: '2022 2023 2024',
-      level: text.value.shanghaitech,
-      title: text.value.honorList[2],
-    },
-    {
-      year: '2024',
-      level: text.value.shanghaitech,
-      title: text.value.honorList[3],
+      selector: '.content .bubble',
+      options: {
+        interval: 200,
+        origin: 'bottom',
+        distance: '30px',
+      },
     },
   ]);
-
-  onMounted(() => {
-    ScrollReveal().reveal('.title', {
-      ...revealConfig,
-      origin: 'bottom',
-    });
-    ScrollReveal().reveal('.content .bubble', {
-      ...revealConfig,
-      interval: 200,
-      origin: 'bottom',
-      distance: '30px',
-    });
-  });
 
 </script>
 

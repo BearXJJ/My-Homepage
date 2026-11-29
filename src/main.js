@@ -1,4 +1,5 @@
-import "./assets/styles/base.less"
+import './assets/styles/base.less'
+import './assets/styles/theme.less'
 
 import { createApp } from 'vue'
 import App from './App.vue'
